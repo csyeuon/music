@@ -42,7 +42,6 @@ h1{margin:0;font-size:22px;line-height:1.2}
 h1{display:flex;gap:14px}
 h1 button{font-weight:700;color:var(--tab);min-height:44px}
 h1 button[aria-pressed=true]{color:var(--ink)}
-#hl{margin-left:-12px}
 #hm h1{flex:1}
 #sr{display:flex;align-items:center;background:var(--fill);border-radius:12px;padding-left:14px;margin-bottom:8px}
 #sr input{flex:1;height:44px;font-size:16px;outline:0}
@@ -52,8 +51,7 @@ h1 button[aria-pressed=true]{color:var(--ink)}
 h2{margin:0;flex:1;font-size:20px;line-height:1.3}
 .loop{color:var(--off);position:relative}.loop[aria-pressed=true]{color:var(--ink)}
 .loop[aria-pressed=true]::after,#rep.on::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
-#lb{display:flex;gap:10px;margin-bottom:12px}
-#lb .big{flex:1;height:46px}
+
 .big.line{background:var(--fill);color:var(--ink)}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
@@ -75,9 +73,6 @@ li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 <section id="lib">
   <header id="hm"><h1><button id="t0" type="button" aria-pressed="true">내 음악</button><button id="t1" type="button" aria-pressed="false">재생목록</button></h1><button id="find" class="ib" type="button" aria-label="검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button><button id="gear" class="ib" type="button" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h8.500M17.500 7H20M4 17h2.500M11.500 17H20"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></svg></button><button id="add" class="ib" type="button" aria-label="음악이나 동영상 가져오기"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></header>
   <div id="sr" hidden><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="60"><button id="sx" class="ib" type="button" aria-label="검색 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <header id="hl" hidden><button id="back" class="ib" type="button" aria-label="재생목록으로 돌아가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="ln" class="cut"></h2><button id="lloop" class="ib loop" type="button"><svg viewBox="0 0 24 24"><path d="M4 11V9.500A2.500 2.500 0 016.500 7H20M20 13v1.500a2.500 2.500 0 01-2.500 2.500H4M17.500 4.500L20 7l-2.500 2.500M6.500 14.500L4 17l2.500 2.500"/></svg></button><button id="lmore" class="ib" type="button" aria-label="재생목록 이름 바꾸기, 지우기"><svg viewBox="0 0 24 24" class="solid"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></header>
-  <div id="lc" class="art" hidden></div>
-  <div id="lb" hidden><button id="lplay" class="big" type="button">재생</button><button id="lpick" class="big line" type="button">노래 고르기</button></div>
   <ul id="list"></ul><p id="nf" role="status" hidden>찾는 게 없어요</p>
   <div id="empty" hidden><div class="art"></div><p id="emt"></p><button id="add2" class="big" type="button">가져오기</button></div>
 </section>
@@ -98,12 +93,24 @@ li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #am{display:flex;align-items:center;justify-content:space-between;padding:2px 20px 14px}
 #am p{margin:0;font-size:14px;color:var(--soft)}
 #aplay{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+#pm{padding:0 20px}
+#pm p{margin:0 0 18px;text-align:center;font-size:13px;color:var(--soft)}
+#pm>div{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+#pm .rb{width:46px;height:46px;border-radius:50%;background:var(--fill);display:grid;place-items:center;flex:none}
+#pm .rb svg{width:21px;height:21px}
+#pshuf{margin-left:auto}
+#pplay{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+#padd{width:100%;border-bottom:1px solid var(--line);font-size:14px}
+#padd i{width:48px;height:48px;border-radius:6px;background:var(--fill);display:grid;place-items:center;flex:none}
+#ap.pl #an{text-align:center;padding-right:8px;margin-bottom:6px}
+#ap.pl #hero{height:44vh}
 #al{padding:0 20px}
 body:has(#ap.on) #mini{border-color:var(--bg)}
 </style>
-<section id="ap" aria-label="가수">
+<section id="ap" aria-label="모아 보기">
   <div id="hero"><i id="aph" class="art"></i><div><button id="aback" class="ib" type="button" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="acam" class="ib" type="button" aria-label="가수 이름, 사진 바꾸기"><svg viewBox="0 0 24 24" class="solid"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div><button id="aput" type="button" hidden>사진 넣기</button><h2 id="an" class="cut"></h2></div>
   <div id="am"><p id="ac"></p><button id="aplay" type="button" aria-label="모두 재생"><svg viewBox="0 0 24 24" class="solid"><path d="M7.500 4.500v15l12-7.500z"/></svg></button></div>
+  <div id="pm" hidden><p id="pc"></p><div><button id="ploop" class="rb loop" type="button"><svg viewBox="0 0 24 24"><path d="M4 11V9.500A2.500 2.500 0 016.500 7H20M20 13v1.500a2.500 2.500 0 01-2.500 2.500H4M17.500 4.500L20 7l-2.500 2.500M6.500 14.500L4 17l2.500 2.500"/></svg></button><button id="pedit" class="rb" type="button" aria-label="재생목록 이름, 사진 바꾸기, 지우기"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500a2.100 2.100 0 013.500 3.500L9 18.500zM14 6.500l3.500 3.500"/></svg></button><button id="pshuf" class="ib" type="button" aria-label="섞어서 재생"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4.500L21 7l-2.500 2.500M18.500 14.500L21 17l-2.500 2.500"/></svg></button><button id="pplay" type="button" aria-label="모두 재생"><svg viewBox="0 0 24 24" class="solid"><path d="M7.500 4.500v15l12-7.500z"/></svg></button></div><button id="padd" class="go" type="button"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>노래 추가</span></button></div>
   <ul id="al"></ul>
 </section>
 <input id="limg" type="file" accept="image/*" hidden>
@@ -203,7 +210,7 @@ input[type=text]:focus-visible,dialog:focus-visible,dialog button:focus-visible{
 .pick>i:not(.art){width:52px;height:44px;display:grid;place-items:center;flex:none}
 #afm,#ptn{font-size:12px;color:var(--soft);margin-top:10px}#ptn{margin:24px 0}
 #af .pick,#nm .pick{margin-top:14px}
-#lc{width:132px;height:132px;border-radius:12px;margin:4px 0 16px}
+
 .pick .art{width:52px;height:52px;border-radius:8px}
 </style>
 <dialog id="ed" tabindex="-1" aria-label="키, 속도, 사진 바꾸기"><div id="tune">
@@ -362,12 +369,32 @@ const loopBtn=(b,l)=>{b.setAttribute('aria-pressed',!!l.loop);b.setAttribute('ar
 const faces=new Map();let who=null,back=false;     // faces: 가수 이름 → 사진
 function openArtist(name){
   who=akey(name);if(!who)return;
+  view=null;
   back=$('player').classList.contains('on');$('player').classList.remove('on');
   $('ap').classList.add('on');$('ap').scrollTop=0;drawArtist();
 }
-function closeArtist(p){$('ap').classList.remove('on');who=null;if(p&&back&&cur)$('player').classList.add('on')}
+function openList(l){view=l;who=null;back=false;$('ap').classList.add('on');$('ap').scrollTop=0;drawArtist()}
+const long=t=>{t=Math.round(t);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return h?h+'시간 '+m+'분':m?m+'분 '+s+'초':s+'초'};
+function drawPlaylist(){
+  const l=view,q=songsOf(l),u=listArt(l);
+  art($('aph'),u);$('aput').hidden=!!u;$('an').textContent=l.name;
+  $('pc').textContent=q.length?q.length+'곡 · '+long(q.reduce((a,s)=>a+(s.dur||0),0)):'아직 담은 노래가 없어요';
+  loopBtn($('ploop'),l);$('pplay').disabled=$('pshuf').disabled=!q.length;$('pplay').style.opacity=$('pshuf').style.opacity=q.length?'':.35;
+  const go=mix=>{opt.shuf=mix;order=[];keepOpt();drawOpt();const s=q[mix?Math.random()*q.length|0:0];if(mix)order=[s];pickSong(s,l);$('player').classList.add('on')};
+  $('pplay').onclick=()=>go(false);$('pshuf').onclick=()=>go(true);
+  $('al').replaceChildren(...q.map(s=>{
+    const li=row(coverUrl(s),s.title,[s.artist,tuned(s)||fmt(s.dur)].filter(Boolean).join(' · '),()=>{pickSong(s,l);$('player').classList.add('on')});
+    if(cur===s)li.className='now';
+    li.children[1].setAttribute('aria-label',s.title+' 키, 속도, 사진 바꾸기');li.children[1].onclick=()=>edit(s);
+    return li;
+  }));
+}
+function closeArtist(p){$('ap').classList.remove('on');who=null;view=null;if(p&&back&&cur)$('player').classList.add('on')}
 const faceUrl=(k,q)=>faces.has(k)?coverUrl({id:'a:'+k,cover:faces.get(k)}):coverUrl(q.find(s=>s.cover)||q[0]);
 function drawArtist(){
+  if(view&&!lists.includes(view)){closeArtist();return}
+  $('ap').classList.toggle('pl',!!view);$('pm').hidden=!view;$('am').hidden=$('acam').hidden=!!view;
+  if(view){drawPlaylist();return}
   if(!who)return;
   const l=artistList(who),q=songsOf(l);if(!q.length){closeArtist();return}
   const u=faceUrl(who,q);
@@ -383,7 +410,10 @@ function drawArtist(){
 }
 $('artist').onclick=()=>cur&&openArtist(cur.artist);
 $('aback').onclick=()=>closeArtist(true);
-$('aput').onclick=$('afp').onclick=()=>$('aimg').click();
+$('afp').onclick=()=>$('aimg').click();
+$('aput').onclick=()=>view?nameList(view):$('aimg').click();
+$('pedit').onclick=()=>nameList(view);
+$('padd').onclick=()=>songs.length?pickList(view):$('files').click();
 const drawFace=()=>{const q=songsOf(artistList(who));if(!q.length)return;art($('afc'),faceUrl(who,q));$('afp').children[1].textContent=faces.has(who)?'사진 바꾸기':'사진 넣기'};
 $('acam').onclick=()=>{
   const q=songsOf(artistList(who));if(!q.length)return;
@@ -434,31 +464,27 @@ $('find').onclick=()=>find(!finding);$('sx').onclick=()=>find(false);$('sq').oni
 $('sq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('sq').blur()};
 function drawList(){
   drawArtist();
-  if(view&&!lists.includes(view))view=null;
-  $('hm').hidden=!!view;$('hl').hidden=!view;$('t0').setAttribute('aria-pressed',tab===0);$('t1').setAttribute('aria-pressed',tab===1);
+  $('t0').setAttribute('aria-pressed',tab===0);$('t1').setAttribute('aria-pressed',tab===1);
   $('add').setAttribute('aria-label',tab?'새 재생목록':'음악이나 동영상 가져오기');
-  const showLists=tab===1&&!view,show=view?songsOf(view):songs.filter(songHit),pls=lists.filter(l=>hit(l.name)||songsOf(l).some(songHit));
-  $('sr').hidden=!finding||!!view;$('sq').placeholder=tab?'재생목록이나 담긴 노래 검색':'노래나 가수 검색';$('sq').setAttribute('aria-label',$('sq').placeholder);$('find').hidden=!songs.length&&!lists.length;
-  if(view){$('ln').textContent=view.name;loopBtn($('lloop'),view);if(view.cover)art($('lc'),coverUrl(view))}
-  $('lc').hidden=!view?.cover;
-  $('lb').hidden=!view||!show.length;
+  const showLists=tab===1,show=songs.filter(songHit),pls=lists.filter(l=>hit(l.name)||songsOf(l).some(songHit));
+  $('sr').hidden=!finding;$('sq').placeholder=tab?'재생목록이나 담긴 노래 검색':'노래나 가수 검색';$('sq').setAttribute('aria-label',$('sq').placeholder);$('find').hidden=!songs.length&&!lists.length;
   $('list').replaceChildren(...(showLists?pls.map(l=>{
-    const q=songsOf(l),li=row(listArt(l),l.name,q.length+'곡',()=>{view=l;drawList();$('lib').scrollTop=0});
+    const q=songsOf(l),li=row(listArt(l),l.name,q.length+'곡',()=>openList(l));
     if(cur&&opt.ctx===l.id)li.className='now';
     const b=document.createElement('button');b.type='button';b.className='ib loop';b.innerHTML=LOOP;loopBtn(b,l);li.insertBefore(b,li.children[1]);
     li.children[2].setAttribute('aria-label',l.name+' 이름, 사진 바꾸기, 지우기');li.children[2].onclick=()=>nameList(l);
     return li;
   }):show.map(s=>{
-    const li=row(coverUrl(s),s.title,[s.artist,tuned(s)].filter(Boolean).join(' · ')||fmt(s.dur),()=>{pickSong(s,view);$('player').classList.add('on')});
+    const li=row(coverUrl(s),s.title,[s.artist,tuned(s)].filter(Boolean).join(' · ')||fmt(s.dur),()=>{pickSong(s,null);$('player').classList.add('on')});
     if(cur===s)li.className='now';
     li.children[1].setAttribute('aria-label',s.title+' 키, 속도, 사진 바꾸기');li.children[1].onclick=()=>edit(s);
     return li;
   })));
-  const none=showLists?!lists.length:view?!show.length:!songs.length;
+  const none=showLists?!lists.length:!songs.length;
   $('nf').hidden=none||!!(showLists?pls:show).length;
   $('empty').hidden=!none;$('add').hidden=none;
-  $('emt').textContent=showLists?'좋아하는 노래끼리 모아 보세요':view?'아직 담은 노래가 없어요':'폰에 있는 음악이나 동영상을 넣어 주세요';
-  $('add2').textContent=showLists?'새 재생목록':view&&songs.length?'노래 고르기':'가져오기';
+  $('emt').textContent=showLists?'좋아하는 노래끼리 모아 보세요':'폰에 있는 음악이나 동영상을 넣어 주세요';
+  $('add2').textContent=showLists?'새 재생목록':'가져오기';
 }
 function pickSong(s,l){                          // 어느 목록에서 눌렀는지 기억하고 재생
   unlock();const c=l?l.id:null;
@@ -476,7 +502,7 @@ function drawNow(){
   $('put').hidden=!!(u||cur.video);
   if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:cur.title,artist:cur.artist||'',artwork:u?[{src:u}]:[]});
 }
-const dark=(...ids)=>{const on=$('player').classList.contains('on')||!!who;for(const d of ids)$(d).classList.toggle('dk',on)};
+const dark=(...ids)=>{const on=$('player').classList.contains('on')||$('ap').classList.contains('on');for(const d of ids)$(d).classList.toggle('dk',on)};
 let es=null;
 function drawTune(){
   const s=es;if(!s)return;
@@ -764,14 +790,10 @@ async function take(list){
   note(bad?bad+'곡은 저장하지 못했어요. 저장 공간을 확인해 주세요':'');
 }
 $('add').onclick=()=>tab?nameList(null):$('files').click();
-$('add2').onclick=()=>view&&songs.length?pickList(view):tab&&!view?nameList(null):$('files').click();
+$('add2').onclick=()=>tab?nameList(null):$('files').click();
 
 // ── 재생목록 ──
-[0,1].forEach(n=>$('t'+n).onclick=()=>{tab=n;view=null;note('');drawList()});
-$('back').onclick=()=>{view=null;drawList()};
-$('lmore').onclick=()=>nameList(view);
-$('lpick').onclick=()=>pickList(view);
-$('lplay').onclick=()=>{const q=songsOf(view);if(!q.length)return;pickSong(opt.shuf?q[Math.random()*q.length|0]:q[0],view);$('player').classList.add('on')};
+[0,1].forEach(n=>$('t'+n).onclick=()=>{tab=n;note('');drawList()});
 let nl=null,ncov=null,nurl=null,nadd=null;
 const showN=()=>{if(nurl)URL.revokeObjectURL(nurl);nurl=ncov?URL.createObjectURL(ncov):null;art($('nc'),nurl||(nl?listArt(nl):''));$('npick').children[1].textContent=ncov?'사진 바꾸기':'사진 넣기'};
 function nameList(l,song){                       // song: 만들면서 바로 담을 노래
@@ -789,7 +811,7 @@ $('nmo').onclick=()=>{
   const l={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:Date.now(),name,ids:nadd?[nadd.id]:[],loop:false,cover:ncov};
   lists.push(l);putList(l);
   if(nadd){drawList();toList(nadd);return}
-  tab=1;view=l;drawList();if(songs.length)pickList(l);
+  tab=1;drawList();openList(l);if(songs.length)pickList(l);
 };
 $('nmi').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('nmo').click()}};
 $('nmr').onclick=()=>{const l=nl;$('nm').close();ask(l.name,'이 재생목록을 지울까요? 노래는 그대로 남아요',async()=>{
