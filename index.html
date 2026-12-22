@@ -525,7 +525,7 @@ const EQK=['bass','voc','hall','wide'];
 const eqOn=s=>!!(s.eq&&EQK.some(k=>s.eq[k]));
 const eqSig=s=>eqOn(s)||s.fade?(eqOn(s)?EQK.map(k=>s.eq[k]|0).join(','):'')+(s.fade?'|f'+s.fade+'@'+(s.to||0):''):'';
 const ver=s=>s.key+'|'+eqSig(s);
-const tuned=s=>[s.key?'키 '+(s.key>0?'+':'')+s.key:'',s.speed!==1?s.speed.toFixed(2)+'배':'',eqOn(s)?'EQ':'',s.fade?'페이드아웃':''].filter(Boolean).join(' · ');
+const tuned=s=>'';   // 목록에는 키·속도를 따로 표시하지 않음
 const LOOP='<svg viewBox="0 0 24 24"><path d="M4 11V9.500A2.500 2.500 0 016.500 7H20M20 13v1.500a2.500 2.500 0 01-2.500 2.500H4M17.500 4.500L20 7l-2.500 2.500M6.500 14.500L4 17l2.500 2.500"/></svg>',DOTS='<svg viewBox="0 0 24 24" class="solid"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
 function row(cover,name,sub,go){
   const li=document.createElement('li');
@@ -552,7 +552,7 @@ function drawPlaylist(){
   const go=mix=>{opt.shuf=mix;order=[];keepOpt();drawOpt();const s=q[mix?Math.random()*q.length|0:0];if(mix)order=[s];pickSong(s,l);$('player').classList.add('on')};
   $('pplay').onclick=()=>go(false);$('pshuf').onclick=()=>go(true);
   $('al').replaceChildren(...q.map(s=>{
-    const li=row(coverUrl(s),s.title,[s.artist,tuned(s)||fmt(len(s))].filter(Boolean).join(' · '),()=>{pickSong(s,l);$('player').classList.add('on')});
+    const li=row(coverUrl(s),s.title,[s.artist,tuned(s),fmt(len(s))].filter(Boolean).join(' · '),()=>{pickSong(s,l);$('player').classList.add('on')});
     if(cur===s)li.className='now';
     li.children[1].setAttribute('aria-label',s.title+' 키, 속도, 사진 바꾸기');li.children[1].onclick=()=>edit(s);
     return li;
@@ -570,7 +570,7 @@ function drawArtist(){
   art($('aph'),u);$('aput').hidden=!!u;
   $('an').textContent=nameOf(q[0],who);$('ac').textContent='노래 '+q.length+'곡';
   $('al').replaceChildren(...q.map(s=>{
-    const li=row(coverUrl(s),s.title,tuned(s)||fmt(len(s)),()=>{back=false;pickSong(s,l);$('player').classList.add('on')});
+    const li=row(coverUrl(s),s.title,[tuned(s),fmt(len(s))].filter(Boolean).join(' · '),()=>{back=false;pickSong(s,l);$('player').classList.add('on')});
     if(cur===s)li.className='now';
     li.children[1].setAttribute('aria-label',s.title+' 키, 속도, 사진 바꾸기');li.children[1].onclick=()=>edit(s);
     return li;
