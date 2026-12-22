@@ -471,10 +471,14 @@ const rgbOf=c=>{probe.style.color='';probe.style.color=c;const v=getComputedStyl
 let barNow=null,barTo='',barF=0;
 function fadeBar(c){
   if(c===barTo)return;barTo=c;const to=rgbOf(c);
-  if(!barNow||matchMedia('(prefers-reduced-motion:reduce)').matches){barNow=to;$('tcol').content=c;return}
-  const from=barNow.slice(),t0=performance.now(),D=420;cancelAnimationFrame(barF);
-  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);barNow=from.map((v,i)=>v+(to[i]-v)*e);$('tcol').content='rgb('+barNow.map(Math.round).join(',')+')';if(k<1)barF=requestAnimationFrame(step)};
-  barF=requestAnimationFrame(step);
+  const fin='rgb('+to.map(Math.round).join(',')+')';
+  // 아이폰은 같은 줄을 계속 고치면 마지막 색을 놓칠 때가 있어서, 끝에는 줄을 새로 만들어 확실히 바꾼다
+  const put=(v,last)=>{const m=$('tcol');if(last){const n=m.cloneNode();n.setAttribute('content',v);m.replaceWith(n)}else m.setAttribute('content',v)};
+  clearTimeout(barF);
+  if(!barNow||matchMedia('(prefers-reduced-motion:reduce)').matches){barNow=to;put(fin,true);return}
+  const from=barNow.slice(),N=9;let i=0;
+  const step=()=>{i++;const e=1-Math.pow(1-i/N,3);barNow=from.map((v,j)=>v+(to[j]-v)*e);if(i<N){put('rgb('+barNow.map(Math.round).join(',')+')');barF=setTimeout(step,45)}else{barNow=to;put(fin,true)}};
+  barF=setTimeout(step,0);
 }
 new MutationObserver(barColor).observe($('player'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(barColor).observe($('ap'),{attributes:true,attributeFilter:['class']});
