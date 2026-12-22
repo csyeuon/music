@@ -3,13 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>내 음악</title>
-<meta name="description" content="내 음악 파일을 듣는 플레이어">
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ffffff">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="내 기기의 음악과 동영상 파일을 가져와 듣고 보는 플레이어. 곡마다 키(음정)와 속도를 따로 바꿀 수 있고, 사진과 제목을 직접 꾸미고, 재생목록을 만들어 한 곡이나 목록 전체를 반복한다. 가수별로 사진과 노래를 모아 보는 화면이 있다. 목록은 흰 배경, 재생 화면은 사진이 위를 채우고 아래로 어둡게 이어진다. MP3 player, key changer, pitch shifter, tempo changer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-title" content="내 음악">
 <style>
@@ -43,6 +37,8 @@ h1{display:flex;gap:14px}
 h1 button{font-weight:700;color:var(--tab);min-height:44px}
 h1 button[aria-pressed=true]{color:var(--ink)}
 #hm h1{flex:1}
+#hm .ib{width:36px}#hm .ib svg{width:22px;height:22px}
+#hm #gear{width:30px;margin-right:-10px}
 #sr{display:flex;align-items:center;background:var(--fill);border-radius:12px;padding-left:14px;margin-bottom:8px}
 #sr input{flex:1;height:44px;font-size:16px;outline:0}
 #sr input::placeholder{color:var(--soft);font-size:14px}
@@ -89,7 +85,7 @@ li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #mini .art{width:44px;height:44px}
 </style>
 <section id="lib">
-  <header id="hm"><h1><button id="t2" type="button" aria-pressed="true">홈</button><button id="t0" type="button" aria-pressed="false">내 음악</button><button id="t1" type="button" aria-pressed="false">재생목록</button></h1><button id="find" class="ib" type="button" aria-label="검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button><button id="gear" class="ib" type="button" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h8.500M17.500 7H20M4 17h2.500M11.500 17H20"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></svg></button><button id="add" class="ib" type="button" aria-label="음악이나 동영상 가져오기"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></header>
+  <header id="hm"><h1><button id="t2" type="button" aria-pressed="true">홈</button><button id="t0" type="button" aria-pressed="false">내 음악</button><button id="t1" type="button" aria-pressed="false">재생목록</button></h1><button id="find" class="ib" type="button" aria-label="검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button><button id="hshuf" class="ib" type="button" aria-label="섞어서 재생"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4.500L21 7l-2.500 2.500M18.500 14.500L21 17l-2.500 2.500"/></svg></button><button id="add" class="ib" type="button" aria-label="음악이나 동영상 가져오기"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button><button id="gear" class="ib" type="button" aria-label="설정"><svg viewBox="0 0 24 24" class="solid"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></header>
   <div id="sr" hidden><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="60"><button id="sx" class="ib" type="button" aria-label="검색 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="home" hidden><div id="cards" tabindex="0" aria-label="노래 카드, 옆으로 넘겨요"></div><div id="hpl"><h3>내 재생목록</h3><div id="tiles"></div></div></div>
   <ul id="list"></ul><p id="nf" role="status" hidden>찾는 게 없어요</p>
@@ -267,6 +263,39 @@ input[type=text]:focus-visible,dialog:focus-visible,dialog button:focus-visible{
 <input id="files" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.mp4,.mov,.m4v,.webm" hidden>
 <input id="img" type="file" accept="image/*" hidden>
 
+<script>
+// 테스트용 샘플 노래 (아티팩트에만): 처음 한 번, 노래가 하나도 없을 때만 넣는다
+(async()=>{
+  let v1;try{if(localStorage.getItem('my-music-seeded2'))return;v1=localStorage.getItem('my-music-seeded')}catch(e){return}
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('my-music',3);r.onupgradeneeded=()=>{const d=r.result,h=n=>d.objectStoreNames.contains(n);for(const n of['songs','lists','artists'])if(!h(n))d.createObjectStore(n,{keyPath:'id'});for(const n of['files','keys'])if(!h(n))d.createObjectStore(n)};r.onsuccess=()=>ok(r.result);r.onerror=no});
+  const SONGS=[['봄날의 산책','하늘빛 밴드',72,[0,4,7,9],['#ffb7c5','#ffe3a3']],['새벽 세 시','하늘빛 밴드',60,[0,3,7,10],['#1d2b64','#7f7fd5']],['여름 바다','파도소리',96,[0,2,4,7,9],['#43cea2','#185a9d']],['Lemon Soda','파도소리',112,[0,4,7,11],['#f9f586','#96fbc4']],['Midnight Drive','Neon Moon',88,[0,3,5,7,10],['#41295a','#2f0743']],['노을 정류장','윤솔',66,[0,2,3,7,8],['#ff7e5f','#feb47b']],['Snowfall','윤솔',80,[0,4,7,9,11],['#e0eafc','#cfdef3']]];
+  const R=22050,base=[261.63,293.66,220,246.94,196,233.08,277.18];
+  const wav=(i,bpm,sc)=>{
+    const N=R*16,out=new Int16Array(N),beat=60/bpm/2;let seed=i*97+11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const notes=[];for(let t=0;t<16;t+=beat){const n=sc[rnd()*sc.length|0]+(rnd()<.3?12:0);notes.push([t,base[i]*2**(n/12)])}
+    for(const[t0,f]of notes){const a=t0*R|0,l=beat*1.6*R|0;for(let k=0;k<l&&a+k<N;k++){const e=Math.exp(-k/R*4)*Math.min(1,k/80);out[a+k]+=(Math.sin(2*Math.PI*f*k/R)+.3*Math.sin(4*Math.PI*f*k/R))*e*5000}}
+    for(let k=0;k<N;k++){const t=k/R,b=base[i]/2*2**(sc[(t/(beat*8)|0)%sc.length]/12);out[k]+=Math.sin(2*Math.PI*b*t)*1800*Math.min(1,t*2,(16-t)*2)}
+    const buf=new ArrayBuffer(44+N*2),v=new DataView(buf),w=(o,s)=>{for(let j=0;j<s.length;j++)v.setUint8(o+j,s.charCodeAt(j))};
+    w(0,'RIFF');v.setUint32(4,36+N*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,N*2,true);new Int16Array(buf,44).set(out);return buf;
+  };
+  const cover=async(i,[a,b],title)=>{
+    const c=document.createElement('canvas');c.width=c.height=600;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,600,600);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,600,600);
+    g.globalAlpha=.25;g.fillStyle='#fff';for(let k=0;k<5;k++){g.beginPath();g.arc(100+((i*137+k*211)%420),120+((i*89+k*173)%380),40+k*22,0,7);g.fill()}
+        const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return{buf:await bl.arrayBuffer(),type:'image/jpeg',name:''};
+  };
+  const count=await new Promise(y=>{const q=db.transaction('songs').objectStore('songs').count();q.onsuccess=()=>y(q.result);q.onerror=()=>y(1)});
+  if(count||v1){                                  // 이미 넣은 샘플은 표지만 글씨 없는 걸로 바꾸기
+    let n=0;
+    for(let i=0;i<SONGS.length;i++){const st=db.transaction('songs').objectStore('songs'),s=await new Promise(y=>{const q=st.get('sample'+i);q.onsuccess=()=>y(q.result);q.onerror=()=>y(null)});
+      if(s&&!s.own){s.cover=await cover(i,SONGS[i][4]);await new Promise(y=>{const x=db.transaction('songs','readwrite');x.objectStore('songs').put(s);x.oncomplete=x.onerror=y});n++}}
+    db.close();localStorage.setItem('my-music-seeded','1');localStorage.setItem('my-music-seeded2','1');if(n)location.reload();return;
+  }
+  const now=Date.now(),songs=[],files=[];
+  for(let i=0;i<SONGS.length;i++){const[t,ar,bpm,sc,col]=SONGS[i],id='sample'+i;songs.push({id,at:now+i,title:t,artist:ar,key:0,speed:1,dur:16,cover:await cover(i,col,t),safe:true,file:t+'.wav'});files.push([id,{buf:wav(i,bpm,sc),type:'audio/wav',name:t+'.wav'}])}
+  await new Promise((y,n)=>{const x=db.transaction(['songs','files','lists'],'readwrite');songs.forEach(s=>x.objectStore('songs').put(s));files.forEach(([id,f])=>x.objectStore('files').put(f,id));x.objectStore('lists').put({id:'samplelist',at:now,name:'출근길 플레이리스트',ids:['sample2','sample3','sample4'],loop:false,cover:null});x.oncomplete=y;x.onerror=n});
+  db.close();localStorage.setItem('my-music-seeded','1');localStorage.setItem('my-music-seeded2','1');location.reload();
+})().catch(()=>{});
+</script>
 <script id="engine">
 // 키 바꾸기: 길이는 그대로, 음정만 k 반음 옮겨서 WAV로 만든다 (Worker 안에서 실행)
 function shiftKey(L,R,rate,k,progress){
@@ -506,8 +535,9 @@ $('find').onclick=()=>find(!finding);$('sx').onclick=()=>find(false);$('sq').oni
 $('sq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('sq').blur()};
 // ── 홈: 표지 카드 넘기기 ──
 let homeSig='';
+const rank=new Map(),rk=s=>{if(!rank.has(s.id))rank.set(s.id,Math.random());return rank.get(s.id)};   // 앱을 켤 때마다 새로 섞인 순서
 function drawHome(){
-  const first=songs.find(s=>s.id===opt.last),q=first?[first,...songs.filter(s=>s!==first)]:songs;
+  const q=[...songs].sort((a,b)=>rk(a)-rk(b));
   const sig=q.map(s=>s.id+coverUrl(s)+s.title+'|'+s.artist).join();if(sig===homeSig)return;homeSig=sig;
   $('cards').replaceChildren(...q.map(s=>{
     const c=document.createElement('div');c.className='card';c.tabIndex=-1;c.setAttribute('role','button');c.setAttribute('aria-label',s.title+' 보기');
@@ -520,6 +550,13 @@ function drawHome(){
   }));
   $('cards').scrollLeft=0;
 }
+$('hshuf').onclick=()=>{               // 모든 노래를 완전히 섞어서 재생
+  if(!songs.length)return;unlock();
+  const s=songs[Math.random()*songs.length|0];
+  opt.shuf=true;opt.ctx=null;order=[s];keepOpt();drawOpt();
+  if(cur===s){audio.currentTime=startAt();if(!want)toggle();drawNow();drawList()}else play(s,true);
+  $('player').classList.add('on');
+};
 $('cards').onkeydown=e=>{const w=$('cards').children[0]?.offsetWidth+12;if(e.key==='ArrowRight')$('cards').scrollBy({left:w,behavior:'smooth'});if(e.key==='ArrowLeft')$('cards').scrollBy({left:-w,behavior:'smooth'})};
 let swT;$('cards').addEventListener('scroll',()=>{clearTimeout(swT);swT=setTimeout(()=>{const b=$('cards').getBoundingClientRect().left;for(const x of $('cards').children)if(Math.abs(x.getBoundingClientRect().left-b-20)>40)x.classList.remove('open')},120)},{passive:true});
 const TC=['#e8384a','#a8323e','#e0668a','#6a8be8','#8e76d8','#e06a8a','#e8873a','#3aa38f'];
@@ -537,7 +574,7 @@ function drawList(){
   const home=tab===2,srch=home&&finding&&!!$('sq').value.trim();$('home').hidden=!home||!songs.length||srch;$('list').hidden=home&&!srch;if(home){drawHome();drawTiles()}
   $('add').setAttribute('aria-label',tab===1?'새 재생목록':'음악이나 동영상 가져오기');
   const showLists=tab===1,show=songs.filter(songHit),pls=lists.filter(l=>hit(l.name)||songsOf(l).some(songHit));
-  $('sr').hidden=!finding;$('sq').placeholder=tab===1?'재생목록이나 담긴 노래 검색':'노래나 가수 검색';$('sq').setAttribute('aria-label',$('sq').placeholder);$('find').hidden=!songs.length&&!lists.length;
+  $('sr').hidden=!finding;$('sq').placeholder=tab===1?'재생목록이나 담긴 노래 검색':'노래나 가수 검색';$('sq').setAttribute('aria-label',$('sq').placeholder);$('find').hidden=!songs.length&&!lists.length;$('hshuf').hidden=!songs.length;
   $('list').replaceChildren(...(showLists?pls.map(l=>{
     const q=songsOf(l),li=row(listArt(l),l.name,q.length+'곡',()=>openList(l));
     if(cur&&opt.ctx===l.id)li.className='now';
@@ -1072,16 +1109,6 @@ Promise.all(['songs','lists','artists'].map(n=>tx([n],'readonly',t=>t.objectStor
   const s=songs.find(x=>x.id===opt.last);if(s&&!cur)play(s,false);
   heal();
 }).catch(()=>{drawList();note('이 브라우저에서는 음악을 저장할 수 없어요')});
-}
-</script>
-<script>
-{
-// 화면 맨 위(시계 있는 줄) 색을 지금 화면에 맞추기
-const m=document.querySelector('meta[name=theme-color]'),p=document.getElementById('player'),a=document.getElementById('ap');
-const tint=()=>{const on=p.classList.contains('on')||a.classList.contains('on');m.content=getComputedStyle(document.documentElement).getPropertyValue(on?'--pbg':'--bg').trim()};
-const o=new MutationObserver(tint);o.observe(p,{attributes:true,attributeFilter:['class']});o.observe(a,{attributes:true,attributeFilter:['class']});o.observe(document.documentElement,{attributes:true,attributeFilter:['style']});tint();
-// 인터넷이 없어도 앱이 열리게
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
