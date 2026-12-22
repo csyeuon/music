@@ -53,6 +53,24 @@ h2{margin:0;flex:1;font-size:20px;line-height:1.3}
 .loop[aria-pressed=true]::after,#rep.on::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
 
 .big.line{background:var(--fill);color:var(--ink)}
+#cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:6px -20px 0;padding:0 20px 4px;scroll-padding:0 20px;outline:0}
+#cards::-webkit-scrollbar{display:none}
+.card{flex:0 0 calc(100% - 28px);max-width:420px;aspect-ratio:1;scroll-snap-align:start;position:relative;border-radius:16px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card .art{position:absolute;inset:0;width:100%;height:100%;transition:filter .25s}
+.card .art svg{width:40%;height:40%}
+.card>div{position:absolute;inset:0;display:flex;align-items:flex-end;gap:12px;padding:18px;background:linear-gradient(transparent 35%,rgba(0,0,0,.55));color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
+.card.open>div{opacity:1;pointer-events:auto}.card.open .art{filter:brightness(.6)}
+.card span{flex:1;min-width:0}
+.card b{display:block;font-size:19px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card small{display:block;font-size:14px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card button{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#hpl h3{margin:28px 0 12px;font-size:17px;font-weight:700}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--fill);color:#fff;text-align:left;display:block;width:100%}
+.tile i{position:absolute;inset:0;background:center/cover}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.45))}
+.tile b{position:absolute;z-index:1;left:14px;right:14px;bottom:12px;font-size:17px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.25)}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .go{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 0;min-height:68px}
@@ -71,8 +89,9 @@ li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #mini .art{width:44px;height:44px}
 </style>
 <section id="lib">
-  <header id="hm"><h1><button id="t0" type="button" aria-pressed="true">내 음악</button><button id="t1" type="button" aria-pressed="false">재생목록</button></h1><button id="find" class="ib" type="button" aria-label="검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button><button id="gear" class="ib" type="button" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h8.500M17.500 7H20M4 17h2.500M11.500 17H20"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></svg></button><button id="add" class="ib" type="button" aria-label="음악이나 동영상 가져오기"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></header>
+  <header id="hm"><h1><button id="t2" type="button" aria-pressed="true">홈</button><button id="t0" type="button" aria-pressed="false">내 음악</button><button id="t1" type="button" aria-pressed="false">재생목록</button></h1><button id="find" class="ib" type="button" aria-label="검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg></button><button id="gear" class="ib" type="button" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h8.500M17.500 7H20M4 17h2.500M11.500 17H20"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></svg></button><button id="add" class="ib" type="button" aria-label="음악이나 동영상 가져오기"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></header>
   <div id="sr" hidden><input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="60"><button id="sx" class="ib" type="button" aria-label="검색 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="home" hidden><div id="cards" tabindex="0" aria-label="노래 카드, 옆으로 넘겨요"></div><div id="hpl"><h3>내 재생목록</h3><div id="tiles"></div></div></div>
   <ul id="list"></ul><p id="nf" role="status" hidden>찾는 게 없어요</p>
   <div id="empty" hidden><div class="art"></div><p id="emt"></p><button id="add2" class="big" type="button">가져오기</button></div>
 </section>
@@ -110,7 +129,7 @@ body:has(#ap.on) #mini{border-color:var(--bg)}
 <section id="ap" aria-label="모아 보기">
   <div id="hero"><i id="aph" class="art"></i><div><button id="aback" class="ib" type="button" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="acam" class="ib" type="button" aria-label="가수 이름, 사진 바꾸기"><svg viewBox="0 0 24 24" class="solid"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div><button id="aput" type="button" hidden>사진 넣기</button><h2 id="an" class="cut"></h2></div>
   <div id="am"><p id="ac"></p><button id="aplay" type="button" aria-label="모두 재생"><svg viewBox="0 0 24 24" class="solid"><path d="M7.500 4.500v15l12-7.500z"/></svg></button></div>
-  <div id="pm" hidden><p id="pc"></p><div><button id="ploop" class="rb loop" type="button"><svg viewBox="0 0 24 24"><path d="M4 11V9.500A2.500 2.500 0 016.500 7H20M20 13v1.500a2.500 2.500 0 01-2.500 2.500H4M17.500 4.500L20 7l-2.500 2.500M6.500 14.500L4 17l2.500 2.500"/></svg></button><button id="pedit" class="rb" type="button" aria-label="재생목록 이름, 사진 바꾸기, 지우기"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500a2.100 2.100 0 013.500 3.500L9 18.500zM14 6.500l3.500 3.500"/></svg></button><button id="pshuf" class="ib" type="button" aria-label="섞어서 재생"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4.500L21 7l-2.500 2.500M18.500 14.500L21 17l-2.500 2.500"/></svg></button><button id="pplay" type="button" aria-label="모두 재생"><svg viewBox="0 0 24 24" class="solid"><path d="M7.500 4.500v15l12-7.500z"/></svg></button></div><button id="padd" class="go" type="button"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>노래 추가</span></button></div>
+  <div id="pm" hidden><p id="pc"></p><div><button id="ploop" class="rb loop" type="button"><svg viewBox="0 0 24 24"><path d="M4 11V9.500A2.500 2.500 0 016.500 7H20M20 13v1.500a2.500 2.500 0 01-2.500 2.500H4M17.500 4.500L20 7l-2.500 2.500M6.500 14.500L4 17l2.500 2.500"/></svg></button><button id="pshuf" class="ib" type="button" aria-label="섞어서 재생"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.8 0 3-1.300 4-3M13.500 10c1-1.700 2.200-3 4-3H21M18.500 4.500L21 7l-2.500 2.500M18.500 14.500L21 17l-2.500 2.500"/></svg></button><button id="pplay" type="button" aria-label="모두 재생"><svg viewBox="0 0 24 24" class="solid"><path d="M7.500 4.500v15l12-7.500z"/></svg></button></div><button id="padd" class="go" type="button"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>노래 추가</span></button></div>
   <ul id="al"></ul>
 </section>
 <input id="refile" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.mp4,.mov,.m4v,.webm" hidden>
@@ -180,7 +199,7 @@ dialog p{margin:0;font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
 dialog .row{display:flex;margin-top:10px}
 dialog .row button{flex:1;height:48px;font-size:15px}
 dialog label{display:block;text-align:left;font-size:13px;color:var(--soft);margin-top:12px}
-dialog input{display:block;width:100%;height:44px;font-size:16px;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:0 12px;margin-top:6px}
+dialog input{display:block;width:100%;height:44px;font-size:16px;color:var(--ink);background:none;border:0;border-radius:0;padding:0;margin-top:2px;-webkit-appearance:none;appearance:none;box-shadow:none}
 input[type=text]:focus-visible,dialog:focus-visible,dialog button:focus-visible{outline:0}
 @media(hover:hover){dialog button:focus-visible{background:var(--fill);border-radius:10px}}
 .strong{font-weight:700}
@@ -335,7 +354,7 @@ const putSong=async s=>{
 const gone=new Set();
 
 const audio=new Audio();audio.preload='auto';audio.preservesPitch=audio.webkitPreservesPitch=true;
-let songs=[],cur=null,live=false,want=false,url=null,token=0,order=[],lists=[],tab=0,view=null,opt={one:false,shuf:false,last:null,ctx:null};
+let songs=[],cur=null,live=false,want=false,url=null,token=0,order=[],lists=[],tab=2,view=null,opt={one:false,shuf:false,last:null,ctx:null};
 try{opt={...opt,...JSON.parse(localStorage.getItem('my-music-opt'))}}catch(e){}
 if(opt.rep===2)opt.one=true;delete opt.rep;
 const akey=a=>(a||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -415,7 +434,7 @@ function closeArtist(p){$('ap').classList.remove('on');who=null;view=null;if(p&&
 const faceUrl=(k,q)=>faces.has(k)?coverUrl({id:'a:'+k,cover:faces.get(k)}):coverUrl(q.find(s=>s.cover)||q[0]);
 function drawArtist(){
   if(view&&!lists.includes(view)){closeArtist();return}
-  $('ap').classList.toggle('pl',!!view);$('pm').hidden=!view;$('am').hidden=$('acam').hidden=!!view;
+  $('ap').classList.toggle('pl',!!view);$('pm').hidden=!view;$('am').hidden=!!view;$('acam').setAttribute('aria-label',view?'재생목록 이름, 사진 바꾸기, 지우기':'가수 이름, 사진 바꾸기');
   if(view){drawPlaylist();return}
   if(!who)return;
   const l=artistList(who),q=songsOf(l);if(!q.length){closeArtist();return}
@@ -434,10 +453,11 @@ $('artist').onclick=()=>cur&&openArtist(cur.artist);
 $('aback').onclick=()=>closeArtist(true);
 $('afp').onclick=()=>$('aimg').click();
 $('aput').onclick=()=>view?nameList(view):$('aimg').click();
-$('pedit').onclick=()=>nameList(view);
+
 $('padd').onclick=()=>songs.length?pickList(view):$('files').click();
 const drawFace=()=>{const q=songsOf(artistList(who));if(!q.length)return;art($('afc'),faceUrl(who,q));$('afp').children[1].textContent=faces.has(who)?'사진 바꾸기':'사진 넣기'};
 $('acam').onclick=()=>{
+  if(view){nameList(view);return}
   const q=songsOf(artistList(who));if(!q.length)return;
   drawFace();$('afn').value=q[0].artist;$('afm').textContent='노래 '+q.length+'곡의 가수 이름이 한 번에 바뀌어요';
   dark('af');$('af').showModal();$('af').focus();
@@ -484,12 +504,40 @@ function find(on){
 }
 $('find').onclick=()=>find(!finding);$('sx').onclick=()=>find(false);$('sq').oninput=()=>drawList();
 $('sq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('sq').blur()};
+// ── 홈: 표지 카드 넘기기 ──
+let homeSig='';
+function drawHome(){
+  const first=songs.find(s=>s.id===opt.last),q=first?[first,...songs.filter(s=>s!==first)]:songs;
+  const sig=q.map(s=>s.id+coverUrl(s)+s.title+'|'+s.artist).join();if(sig===homeSig)return;homeSig=sig;
+  $('cards').replaceChildren(...q.map(s=>{
+    const c=document.createElement('div');c.className='card';c.tabIndex=-1;c.setAttribute('role','button');c.setAttribute('aria-label',s.title+' 보기');
+    c.innerHTML='<i class="art"></i><div><span><b></b><small></small></span><button type="button" aria-label="재생"><svg viewBox="0 0 24 24" class="solid"><path d="M7.500 4.500v15l12-7.500z"/></svg></button></div>';
+    art(c.children[0],coverUrl(s));c.querySelector('b').textContent=s.title;c.querySelector('small').textContent=s.artist||'';
+    c.onclick=()=>{const o=!c.classList.contains('open');for(const x of $('cards').children)x.classList.remove('open');c.classList.toggle('open',o)};
+    c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}};
+    c.querySelector('button').onclick=e=>{e.stopPropagation();pickSong(s,null)};
+    return c;
+  }));
+  $('cards').scrollLeft=0;
+}
+$('cards').onkeydown=e=>{const w=$('cards').children[0]?.offsetWidth+12;if(e.key==='ArrowRight')$('cards').scrollBy({left:w,behavior:'smooth'});if(e.key==='ArrowLeft')$('cards').scrollBy({left:-w,behavior:'smooth'})};
+let swT;$('cards').addEventListener('scroll',()=>{clearTimeout(swT);swT=setTimeout(()=>{const b=$('cards').getBoundingClientRect().left;for(const x of $('cards').children)if(Math.abs(x.getBoundingClientRect().left-b-20)>40)x.classList.remove('open')},120)},{passive:true});
+const TC=['#e8384a','#a8323e','#e0668a','#6a8be8','#8e76d8','#e06a8a','#e8873a','#3aa38f'];
+function drawTiles(){
+  $('hpl').hidden=!lists.length;
+  $('tiles').replaceChildren(...lists.map((l,n)=>{
+    const b=document.createElement('button');b.type='button';b.className='tile';
+    b.innerHTML='<i></i><b></b>';const u=listArt(l);if(u)b.children[0].style.backgroundImage=`url("${u}")`;
+    b.children[1].textContent=l.name;b.setAttribute('aria-label',l.name+' 재생목록 열기');b.onclick=()=>openList(l);return b;
+  }));
+}
 function drawList(){
   drawArtist();
-  $('t0').setAttribute('aria-pressed',tab===0);$('t1').setAttribute('aria-pressed',tab===1);
-  $('add').setAttribute('aria-label',tab?'새 재생목록':'음악이나 동영상 가져오기');
+  [0,1,2].forEach(n=>$('t'+n).setAttribute('aria-pressed',tab===n));
+  const home=tab===2,srch=home&&finding&&!!$('sq').value.trim();$('home').hidden=!home||!songs.length||srch;$('list').hidden=home&&!srch;if(home){drawHome();drawTiles()}
+  $('add').setAttribute('aria-label',tab===1?'새 재생목록':'음악이나 동영상 가져오기');
   const showLists=tab===1,show=songs.filter(songHit),pls=lists.filter(l=>hit(l.name)||songsOf(l).some(songHit));
-  $('sr').hidden=!finding;$('sq').placeholder=tab?'재생목록이나 담긴 노래 검색':'노래나 가수 검색';$('sq').setAttribute('aria-label',$('sq').placeholder);$('find').hidden=!songs.length&&!lists.length;
+  $('sr').hidden=!finding;$('sq').placeholder=tab===1?'재생목록이나 담긴 노래 검색':'노래나 가수 검색';$('sq').setAttribute('aria-label',$('sq').placeholder);$('find').hidden=!songs.length&&!lists.length;
   $('list').replaceChildren(...(showLists?pls.map(l=>{
     const q=songsOf(l),li=row(listArt(l),l.name,q.length+'곡',()=>openList(l));
     if(cur&&opt.ctx===l.id)li.className='now';
@@ -503,7 +551,7 @@ function drawList(){
     return li;
   })));
   const none=showLists?!lists.length:!songs.length;
-  $('nf').hidden=none||!!(showLists?pls:show).length;
+  $('nf').hidden=(home&&!srch)||none||!!(showLists?pls:show).length;
   $('empty').hidden=!none;$('add').hidden=none;
   $('emt').textContent=showLists?'좋아하는 노래끼리 모아 보세요':'폰에 있는 음악이나 동영상을 넣어 주세요';
   $('add2').textContent=showLists?'새 재생목록':'가져오기';
@@ -836,11 +884,11 @@ async function take(list){
   }
   note(bad?bad+'곡은 저장하지 못했어요. 저장 공간을 확인해 주세요':'');
 }
-$('add').onclick=()=>tab?nameList(null):$('files').click();
-$('add2').onclick=()=>tab?nameList(null):$('files').click();
+$('add').onclick=()=>tab===1?nameList(null):$('files').click();
+$('add2').onclick=()=>tab===1?nameList(null):$('files').click();
 
 // ── 재생목록 ──
-[0,1].forEach(n=>$('t'+n).onclick=()=>{tab=n;note('');drawList()});
+[0,1,2].forEach(n=>$('t'+n).onclick=()=>{tab=n;note('');drawList()});
 let nl=null,ncov=null,nurl=null,nadd=null;
 const showN=()=>{if(nurl)URL.revokeObjectURL(nurl);nurl=ncov?URL.createObjectURL(ncov):null;art($('nc'),nurl||(nl?listArt(nl):''));$('npick').children[1].textContent=ncov?'사진 바꾸기':'사진 넣기'};
 function nameList(l,song){                       // song: 만들면서 바로 담을 노래
