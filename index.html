@@ -6,6 +6,7 @@
 <meta name="claude:search" content="내 기기의 음악과 동영상 파일을 가져와 듣고 보는 플레이어. 곡마다 키(음정)와 속도를 따로 바꿀 수 있고, 사진과 제목을 직접 꾸미고, 재생목록을 만들어 한 곡이나 목록 전체를 반복한다. 가수별로 사진과 노래를 모아 보는 화면이 있다. 목록은 흰 배경, 재생 화면은 사진이 위를 채우고 아래로 어둡게 이어진다. MP3 player, key changer, pitch shifter, tempo changer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-title" content="내 음악">
+<meta name="theme-color" id="tcol" content="#ffffff">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#000;--soft:#6b6b6b;--line:#e6e6e6;--fill:#f3f3f3;--off:#b0b0b0;--tab:#8a8a8a;
 --pbg:#111;--pink:#fff;--psoft:#b3b3b3;--pline:#333;--pfill:#333;--poff:#7d7d7d;--up:#222;--track:#4a4a4a}
@@ -100,7 +101,7 @@ li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #hero>*{position:relative}
 #hero>#aph{position:absolute;inset:0;background-color:color-mix(in srgb,var(--ink) 5%,var(--bg))}
 #aph svg{width:46%;height:46%}
-#hero::before{content:"";position:absolute;inset:0 0 -1px;z-index:1;pointer-events:none;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 72%,transparent) 10%,color-mix(in srgb,var(--bg) 25%,transparent) 24%,transparent 38%,transparent 48%,color-mix(in srgb,var(--bg) 75%,transparent) 82%,var(--bg))}
+#hero::before{content:"";position:absolute;inset:-1px 0 -1px;z-index:1;pointer-events:none;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 72%,transparent) 10%,color-mix(in srgb,var(--bg) 25%,transparent) 24%,transparent 38%,transparent 48%,color-mix(in srgb,var(--bg) 75%,transparent) 82%,var(--bg))}
 #hero>div:not(#aph),#hero h2,#hero>button{z-index:2}
 #hero>div:not(#aph){display:flex;justify-content:space-between;margin:0 0 auto -12px}
 #hero #aput{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}
@@ -143,11 +144,11 @@ html:has(#player.on),html:has(#ap.on){background:var(--pbg)}
 #cover svg{width:46%;height:46%}
 #cover svg,#aph svg{stroke:var(--ink)}#cover circle:nth-child(5),#aph circle:nth-child(5){fill:var(--ink)}#cover circle:last-child,#aph circle:last-child{fill:var(--bg);stroke:var(--bg)}
 #vid{display:block;object-fit:contain;background:var(--bg)}
-#photo::after{content:"";position:absolute;inset:0 0 -1px;pointer-events:none;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 72%,transparent) 10%,color-mix(in srgb,var(--bg) 25%,transparent) 24%,transparent 38%,transparent 52%,color-mix(in srgb,var(--bg) 72%,transparent) 82%,var(--bg))}
+#photo::after{content:"";position:absolute;inset:-1px 0 -1px;pointer-events:none;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 72%,transparent) 10%,color-mix(in srgb,var(--bg) 25%,transparent) 24%,transparent 38%,transparent 52%,color-mix(in srgb,var(--bg) 72%,transparent) 82%,var(--bg))}
 #put{position:absolute;z-index:1;left:50%;bottom:20%;transform:translateX(-50%);height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;white-space:nowrap}
 #top{display:flex;justify-content:space-between;margin:0 -12px auto;z-index:2}
 #lyb{color:var(--off)}#lyb[aria-pressed=true]{color:var(--ink)}
-#lyr{position:absolute;inset:0;z-index:1;overflow-y:auto;padding:64px 24px 48px;background:color-mix(in srgb,var(--bg) 90%,transparent);text-align:center;-webkit-overflow-scrolling:touch;text-align:left}
+#lyr{position:absolute;inset:0;z-index:1;overflow-y:auto;padding:64px 24px 48px;background:color-mix(in srgb,var(--bg) 70%,transparent);text-align:center;-webkit-overflow-scrolling:touch;text-align:left}
 #lyt{margin:0 0 22px;white-space:pre-wrap;font-size:15px;line-height:1.75;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
 #lyt.none{font-weight:400;font-size:14px;color:var(--soft);margin-top:12vh;text-align:center}
 #lyt.none+#lyadd{display:block;margin:0 auto}
@@ -501,6 +502,16 @@ function drawTheme(){
   $('tc').parentNode.classList.toggle('on',own);if(own)$('tc').value=c;
 }
 applyTheme();
+// 맨 위 시계 줄 색을 화면 맨 위 색과 똑같이 맞춰 경계선이 안 보이게
+function barColor(){
+  const on=$('player').classList.contains('on')||$('ap').classList.contains('on'),cs=getComputedStyle(document.documentElement);
+  const c=(cs.getPropertyValue(on?'--pbg':'--bg')||'').trim()||'#ffffff';
+  if($('tcol').content!==c)$('tcol').content=c;
+}
+new MutationObserver(barColor).observe($('player'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(barColor).observe($('ap'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(barColor).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
+barColor();
 $('gear').onclick=()=>{drawTheme();$('set').showModal();$('set').focus()};
 $('tok').onclick=()=>$('set').close();$('tdef').onclick=()=>setTheme(null);
 $('set').onclick=e=>{if(e.target===$('set')&&e.clientY<$('set').getBoundingClientRect().top)$('set').close()};
