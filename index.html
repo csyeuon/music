@@ -94,6 +94,9 @@ li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #empty p{margin:0 0 20px;color:var(--soft);font-size:15px}
 .big{background:var(--ink);color:var(--bg);height:50px;padding:0 26px;border-radius:25px;font-weight:700;font-size:15px}
 #mini:not([hidden]){animation:sheetUp .45s var(--ease)}
+#home{position:relative}
+#cards{transition:opacity .12s ease}#cards.out{opacity:.25}
+#lib{overscroll-behavior-y:none}#home{will-change:transform}
 #mini{z-index:2;position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;padding:10px 12px 32px 20px}
 #mini .go{padding:0;min-height:48px}
 #mini .art{width:44px;height:44px}
@@ -398,6 +401,10 @@ Midnight drive, let's go slow`,
   db.close();localStorage.setItem('my-music-lyrics1','1');if(n)location.reload();
 })().catch(()=>{});
 </script>
+<script>
+// 인터넷이 없어도 앱이 열리게 (깃허브에 sw.js가 있을 때만)
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
 <script id="engine">
 // 키 바꾸기: 길이는 그대로, 음정만 k 반음 옮겨서 WAV로 만든다 (Worker 안에서 실행)
 function shiftKey(L,R,rate,k,progress){
@@ -669,6 +676,45 @@ $('hshuf').onclick=()=>{               // 모든 노래를 완전히 섞어서 �
   if(cur===s){audio.currentTime=startAt();if(!want)toggle();drawNow();drawList()}else play(s,true);
   $('player').classList.add('on');
 };
+// 홈에서 아래로 당기면 추천 노래 새로 섞기
+let pullY=null,pullD=0,pullX=0;
+// 당길 때: 손가락 위치를 바로 따라가지 않고 매 화면마다 조금씩 다가가서, 터치가 듬성듬성 와도 매끄럽게
+let pullF=0,pullCur=0,pullTo=0;
+function pullTick(){
+  pullCur+=(pullTo-pullCur)*.32;
+  if(Math.abs(pullTo-pullCur)<.3)pullCur=pullTo;
+  const h=$('home');h.style.transform=pullCur>.3?`translate3d(0,${pullCur.toFixed(2)}px,0)`:'';
+  pullF=pullCur!==pullTo?requestAnimationFrame(pullTick):0;
+}
+const pullSet=(d,anim)=>{                       // 고무줄처럼 당길수록 조금씩 덜 따라오기
+  const h=$('home');h.style.transition='none';
+  pullTo=d>0?d*.6/(1+d/500):0;
+  if(anim){cancelAnimationFrame(pullF);pullF=0;h.style.transition='transform .6s var(--ease)';h.style.transform='';pullCur=0;return}
+  if(!pullF)pullF=requestAnimationFrame(pullTick);
+};
+let reshuf=0;
+function reshuffle(){                            // 카드가 서서히 사라졌다가 새 순서로 서서히 나타나기
+  const c=$('cards'),my=++reshuf;c.classList.add('out');
+  setTimeout(()=>{if(my!==reshuf)return;rank.clear();homeSig='';drawHome();requestAnimationFrame(()=>c.classList.remove('out'))},120);
+}
+$('lib').addEventListener('touchstart',e=>{pullD=0;pullY=tab===2&&!finding&&songs.length&&$('lib').scrollTop<=0?e.touches[0].clientY:null;pullX=e.touches[0].clientX;pulling=false},{passive:true});
+let pulling=false;
+$('lib').addEventListener('touchmove',e=>{
+  if(pullY===null)return;
+  const t=e.touches[0],dy=t.clientY-pullY,dx=t.clientX-pullX;
+  if(!pulling){                                  // 처음 몇 점으로 아래로 당기는지, 옆으로 넘기는지 정하기
+    if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+    if(dy>0&&dy>Math.abs(dx)&&$('lib').scrollTop<=0)pulling=true;else{pullY=null;return}
+  }
+  e.preventDefault();                            // 아이폰 기본 스크롤이 끼어들어 끊기지 않게
+  pullD=Math.max(0,dy);pullSet(pullD);
+},{passive:false});
+$('lib').addEventListener('touchcancel',()=>{if(pullY!==null){pullY=null;pulling=false;pullSet(0,true)}});
+$('lib').addEventListener('touchend',()=>{
+  if(pullY===null)return;pullY=null;const was=pulling;pulling=false;if(!was)return;
+  if(pullD>90)reshuffle();
+  pullSet(0,true);
+});
 $('cards').onkeydown=e=>{const w=$('cards').children[0]?.offsetWidth+12;if(e.key==='ArrowRight')$('cards').scrollBy({left:w,behavior:'smooth'});if(e.key==='ArrowLeft')$('cards').scrollBy({left:-w,behavior:'smooth'})};
 let swT;$('cards').addEventListener('scroll',()=>{clearTimeout(swT);swT=setTimeout(()=>{const b=$('cards').getBoundingClientRect().left;for(const x of $('cards').children)if(Math.abs(x.getBoundingClientRect().left-b-20)>40)x.classList.remove('open')},120)},{passive:true});
 const TC=['#e8384a','#a8323e','#e0668a','#6a8be8','#8e76d8','#e06a8a','#e8873a','#3aa38f'];
@@ -725,11 +771,13 @@ function drawNow(){
 // ── 가사 ──
 let lyOn=false,lys=null,lyFor=null;
 function drawLyr(){
+  if(lyFor!==cur&&lyOn){lyOn=false;const e=$('lyr');e.style.transition='none';e.classList.remove('show');void e.offsetWidth;e.style.transition=''}   // 다른 노래로 바뀌면 가사는 바로 숨김
   const t=cur?.lyrics||'';$('lyr').hidden=!cur;$('lyr').classList.toggle('show',lyOn);
   $('lyt').textContent=t||'아직 가사가 없어요\n점 3개를 눌러 넣을 수 있어요';$('lyt').classList.toggle('none',!t);
   if(lyFor!==cur){lyFor=cur;$('lyr').scrollTop=0}
 }
 function lyEdit(s){lys=s;$('lyi').value=s.lyrics||'';dark('ly');$('ly').showModal();$('lyi').focus()}
+new MutationObserver(()=>{if(!$('player').classList.contains('on')&&lyOn){lyOn=false;drawLyr()}}).observe($('player'),{attributes:true,attributeFilter:['class']});   // 닫으면 가사 숨김
 $('photo').onclick=e=>{if(e.target.closest('button'))return;lyOn=!lyOn;drawLyr()};   // 표지를 누르면 가사 보기/숨기기
 $('lyno').onclick=()=>$('ly').close();
 $('lyok').onclick=()=>{if(lys){lys.lyrics=$('lyi').value.replace(/\r/g,'').trim();putSong(lys)}$('ly').close();if(lys===cur){lyOn=true;drawLyr()}};
