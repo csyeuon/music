@@ -158,7 +158,7 @@ body:has(#ap.on) #mini{border-color:var(--bg)}
 <style>
 html:has(#player.on),html:has(#ap.on){background:var(--pbg)}
 #player{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;padding:8px 24px 28px;overflow:hidden auto;visibility:hidden;transform:translateY(100%);transition:transform .5s var(--ease),visibility 0s .5s}
-#player.on{visibility:visible;transform:none;transition:transform .5s var(--ease)}
+#player.on{visibility:visible;transform:none;transition:transform .5s var(--ease),background-color .45s ease}
 #player>*{flex:none;position:relative}
 #player>#photo{position:absolute;left:0;right:0;top:0;height:62%;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
 #cover,#vid{position:absolute;inset:0;width:100%;height:100%}
@@ -463,7 +463,18 @@ applyTheme();
 function barColor(){
   const pl=$('player').classList.contains('on'),on=pl||$('ap').classList.contains('on'),cs=getComputedStyle(pl?$('player'):document.documentElement);
   const c=(cs.getPropertyValue(on?'--pbg':'--bg')||'').trim()||'#ffffff';
-  if($('tcol').content!==c)$('tcol').content=c;
+  fadeBar(c);
+}
+// 맨 위 시계 줄 색은 CSS로 못 움직여서, 아주 짧은 시간 동안 조금씩 바꿔서 부드럽게
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const rgbOf=c=>{probe.style.color='';probe.style.color=c;const v=getComputedStyle(probe).color,m=v.match(/[\d.]+/g)||[255,255,255];return /color\(/.test(v)?m.slice(0,3).map(x=>x*255):m.slice(0,3).map(Number)};
+let barNow=null,barTo='',barF=0;
+function fadeBar(c){
+  if(c===barTo)return;barTo=c;const to=rgbOf(c);
+  if(!barNow||matchMedia('(prefers-reduced-motion:reduce)').matches){barNow=to;$('tcol').content=c;return}
+  const from=barNow.slice(),t0=performance.now(),D=420;cancelAnimationFrame(barF);
+  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);barNow=from.map((v,i)=>v+(to[i]-v)*e);$('tcol').content='rgb('+barNow.map(Math.round).join(',')+')';if(k<1)barF=requestAnimationFrame(step)};
+  barF=requestAnimationFrame(step);
 }
 new MutationObserver(barColor).observe($('player'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(barColor).observe($('ap'),{attributes:true,attributeFilter:['class']});
